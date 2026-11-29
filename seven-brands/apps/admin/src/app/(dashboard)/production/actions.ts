@@ -35,6 +35,9 @@ export async function createJobAction(_prev: JobFormState, form: FormData): Prom
   if (kind === "ai") {
     const status = aiStatus();
     if (!status.configured) return { ok: false, message: status.reason };
+    const { featureSwitch } = await import("@sb/core");
+    const { isSwitchOn } = await import("@sb/db");
+    if (!(await isSwitchOn(db, "ai-jobs"))) return { ok: false, message: featureSwitch("ai-jobs").offMessage };
     const prompt = String(form.get("prompt") ?? "").trim();
     if (prompt.length < 3 || prompt.length > 2000) return { ok: false, message: "Describe the asset in 3–2,000 characters." };
     const category = String(form.get("category") ?? "") || undefined;

@@ -173,4 +173,19 @@ describe("export jobs", () => {
     await drain({ db: h.db, storage }, quiet);
     expect((await getJob(h.db, job.id))!.job.error).toMatch(/not found for this brand/);
   });
+
+  it("leaves AI jobs queued while the ai-jobs kill switch is off, and keeps running other jobs", async () => {
+    const { setSwitch } = await import("@sb/db");
+    const mood = (await getBrandBySlug(h.db, "moodicons"))!;
+    await setSwitch(h.db, ctx, { key: "ai-jobs", enabled: false, reason: "test: runaway costs" });
+    try {
+      const ai = await enqueueJob(h.db, ctx, { brandId: mood.id, kind: "ai", brief: { prompt: "a waving hand" } });
+      const rig = await enqueueJob(h.db, ctx, { brandId: mood.id, kind: "rig", brief: { rig: "moodicons-bawal@1", variants: ["smoking"], palettes: ["classic"] } });
+      await drain({ db: h.db, storage }, quiet);
+      expect((await getJob(h.db, rig.id))?.job.status).toBe("succeeded");
+      expect((await getJob(h.db, ai.id))?.job.status).toBe("queued");
+    } finally {
+      await setSwitch(h.db, ctx, { key: "ai-jobs", enabled: true });
+    }
+  });
 });

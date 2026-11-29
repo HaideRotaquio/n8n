@@ -32,6 +32,7 @@ export const NAV: NavItem[] = [
   { href: "/analytics", label: "Analytics", permission: "analytics.read", phase: 5, description: "Traffic, conversion and channel performance per brand." },
   { href: "/revenue", label: "Revenue", permission: "finance.read", phase: 3, description: "Gross, fees, tax and net revenue per brand." },
   { href: "/expenses", label: "Expenses", permission: "finance.read", phase: 2, description: "AI, infrastructure, payment and marketing costs.", scope: "global" },
+  { href: "/switches", label: "Switches", permission: "infrastructure.read", phase: 4, description: "Kill switches: turn features off in seconds without a release.", scope: "global" },
   { href: "/infrastructure", label: "Infrastructure", permission: "infrastructure.read", phase: 1, description: "Service health and configuration checks.", scope: "global" },
   { href: "/team", label: "Team & roles", permission: "team.read", phase: 1, description: "Staff accounts and role assignments.", scope: "global" },
   { href: "/audit", label: "Audit log", permission: "audit.read", phase: 1, description: "Append-only record of administrative actions.", scope: "global" },

@@ -21,6 +21,14 @@ async function signUp(page: Page, who: typeof BUYER, next = "/") {
   await page.waitForURL((u) => u.pathname === next);
 }
 
+async function signInBuyer(page: Page, next = "/products/beating-heart") {
+  await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
+  await page.getByLabel("Email").fill(BUYER.email);
+  await page.getByLabel("Password").fill(BUYER.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL((u) => u.pathname === next);
+}
+
 let licenseCode = "";
 
 test("storefront is themed per brand and lists only that brand's products", async ({ page }) => {
@@ -335,4 +343,45 @@ test("test checkout can be cancelled and unknown sessions are hidden", async ({ 
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.waitForURL((u) => u.pathname === "/");
   expect((await page.goto("/checkout/test?session=chk_01AAAAAAAAAAAAAAAAAAAAAAAA"))!.status()).toBe(404);
+});
+
+test("kill switches: paused features show friendly messages, then come back", async ({ page, playwright }) => {
+  const { createDb, setSwitch, SWITCH_CACHE_MS } = await import("@sb/db");
+  const { E2E_DATABASE_URL } = await import("../playwright.config");
+  const h = createDb(E2E_DATABASE_URL, { max: 1 });
+  const keys = ["checkout", "signups", "developer-api", "hover-sound", "scroll-playback"] as const;
+  const flip = async (enabled: boolean) => {
+    for (const key of keys) await setSwitch(h.db, { actorUserId: null }, { key, enabled, reason: "e2e: incident drill" });
+    await page.waitForTimeout(SWITCH_CACHE_MS + 500); // the store's per-process cache
+  };
+  const api = await playwright.request.newContext({ baseURL: `http://localhost:${new URL(STORE_URL).port}`, extraHTTPHeaders: { origin: `http://localhost:${new URL(STORE_URL).port}` } });
+  try {
+    await flip(false);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /Sound (on|off)/ })).toHaveCount(0);
+    await expect(page.locator("#scroll-h")).toHaveCount(0);
+    await page.goto("/sign-up");
+    await expect(page.getByText("New accounts are paused for a little while.")).toBeVisible();
+    const signUp = await api.post("/api/auth/sign-up/email", { data: { name: "Spam Bot", email: `bot${Date.now()}@example.test`, password: "correct-horse-battery" } });
+    expect(signUp.status()).toBe(403);
+    expect(await signUp.json()).toMatchObject({ code: "SIGNUPS_PAUSED" });
+    const files = await api.post("/api/v1/icons/beating-heart/files", { headers: { authorization: "Bearer MOOD-AAAA-BBBB-CCCC-DDDD" }, data: { format: "react" } });
+    expect(files.status()).toBe(503);
+    expect(await files.json()).toMatchObject({ error: "paused" });
+    // Searching keeps working while installs are paused.
+    expect((await api.get("/api/v1/icons?q=heart")).ok()).toBe(true);
+    await signInBuyer(page);
+    await page.goto("/products/beating-heart");
+    await expect(page.getByText("Checkout is paused for a few minutes. Nothing has been charged.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Buy now/ })).toHaveCount(0);
+  } finally {
+    await flip(true);
+    await api.dispose();
+    await h.close();
+  }
+  await page.goto("/products/beating-heart");
+  await expect(page.getByRole("button", { name: /Buy now/ })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /Sound (on|off)/ })).toBeVisible();
+  await expect(page.locator("#scroll-h")).toBeVisible();
 });

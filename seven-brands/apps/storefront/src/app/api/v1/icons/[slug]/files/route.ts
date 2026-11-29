@@ -3,6 +3,7 @@ import { loadStoredSound } from "@sb/audio";
 import { authorizeApiDownload, getDb, getSounds, storedSoundIds } from "@sb/db";
 import { apiError, apiStore, bearerLicense, ipHashFor } from "@/lib/dev-api";
 import { storageFor } from "@/lib/store";
+import { isOn, pausedMessage } from "@/lib/switches";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const store = await apiStore();
   if (store instanceof Response) return store;
   const { slug } = await params;
+  if (!(await isOn("developer-api"))) return apiError(503, "paused", pausedMessage("developer-api"));
   const code = bearerLicense(req);
   if (!code) return apiError(401, "license_required", `Send your license code as "Authorization: Bearer <code>". Buy or claim icons at ${store.origin}.`);
   let body: { format?: string } = {};

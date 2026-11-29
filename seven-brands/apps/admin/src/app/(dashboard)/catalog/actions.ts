@@ -172,7 +172,9 @@ export async function suggestCopyAction(productId: string, _prev: ActionState): 
   const { aiStatus } = await import("@/lib/server");
   const status = aiStatus();
   if (!status.configured) return fail(status.reason);
-  const { enqueueJob } = await import("@sb/db");
+  const { enqueueJob, isSwitchOn } = await import("@sb/db");
+  const { featureSwitch } = await import("@sb/core");
+  if (!(await isSwitchOn(getDb(), "ai-jobs"))) return fail(featureSwitch("ai-jobs").offMessage);
   const job = await enqueueJob(getDb(), await requestAuditContext(staff.user.id), { brandId: detail.product.brandId, kind: "catalog", brief: { productId } });
   revalidatePath(`/catalog/${productId}`);
   return { ok: true, message: `Queued (${status.label}, job ${job.id}). Reload in a few seconds to see the suggestion.` };

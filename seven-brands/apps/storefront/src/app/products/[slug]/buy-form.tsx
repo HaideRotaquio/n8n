@@ -14,7 +14,7 @@ interface Option {
   free: boolean;
 }
 
-export function BuyForm({ slug, options, signedIn, checkoutAvailable }: { slug: string; options: Option[]; signedIn: boolean; checkoutAvailable: boolean }) {
+export function BuyForm({ slug, options, signedIn, checkoutAvailable, paused = {} }: { slug: string; options: Option[]; signedIn: boolean; checkoutAvailable: boolean; /** Kill-switch messages while checkout or free claims are paused. */ paused?: { paid?: string; free?: string } }) {
   const [state, action, pending] = useActionState(startCheckout, { error: null } as BuyState);
   const [selected, setSelected] = useState(0);
   const chosen = options[selected];
@@ -44,6 +44,8 @@ export function BuyForm({ slug, options, signedIn, checkoutAvailable }: { slug: 
           <Link href={`/sign-in?next=${next}`} className="font-semibold underline">Sign in</Link> or{" "}
           <Link href={`/sign-up?next=${next}`} className="font-semibold underline">create an account</Link> to {chosen?.free ? "get it" : "buy"}. Your files and license stay in your library.
         </p>
+      ) : (chosen?.free ? paused.free : paused.paid) ? (
+        <Notice>{chosen?.free ? paused.free : paused.paid}</Notice>
       ) : !chosen?.free && !checkoutAvailable ? (
         <Notice>Checkout opens soon.</Notice>
       ) : (

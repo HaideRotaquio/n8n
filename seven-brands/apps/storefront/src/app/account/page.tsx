@@ -1,3 +1,4 @@
+import { featureSwitch } from "@sb/core";
 import { LICENSE_TYPE_LABELS, type LicenseType } from "@sb/core";
 import { getCheckoutSession, getCustomerLibrary, getDb, listCustomerOrders } from "@sb/db";
 import { Badge, Card, EmptyState, Notice } from "@sb/ui";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Your library" };
 
 const ERRORS: Record<string, string> = {
   not_entitled: "You don't have access to that item.",
+  paused: featureSwitch("downloads").offMessage,
   not_in_product: "That file isn't part of your purchase.",
   not_ready: "That file is being prepared. Try again in a few minutes.",
   rate_limited: "Download limit reached. Please try again in an hour, or contact support.",

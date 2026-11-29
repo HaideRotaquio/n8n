@@ -2,6 +2,13 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.8.0] — 2026-11-29 — Kill switches
+
+### Added
+- **Kill switches** (admin → Switches, owners only): checkout, free pack claims, downloads, new sign-ups, CLI & AI-agent installs, AI production jobs, hover sound and scroll playback. A flip reaches the store, API and worker within 5 seconds with no release; turning one off needs a reason; every flip is audited. Customers see a friendly "paused" message, never an error; in-flight payments still complete.
+- New permission `switches.write` (owners; admins can view but not flip). Migration `0007_feature_switches`.
+- Tests: repository (defaults, reason, audit, cache window), worker (AI jobs stay queued, rig jobs run), store E2E (five switches off → paused messages, search still works → back on), admin E2E (owner flips with reason, audit, back on). See `docs/KILL_SWITCHES.md`.
+
 ## [0.7.0] — 2026-11-26 — Cute voices for every emotion
 
 ### Added

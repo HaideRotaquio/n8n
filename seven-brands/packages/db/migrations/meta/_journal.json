@@ -50,6 +50,13 @@
       "when": 1795548483512,
       "tag": "0006_sounds_catalog_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795549000000,
+      "tag": "0007_feature_switches",
+      "breakpoints": true
     }
   ]
 }

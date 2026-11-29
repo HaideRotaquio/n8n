@@ -3,6 +3,7 @@ import { buildLicenseText, personalizePackage } from "@sb/commerce";
 import { authorizeDownload, getDb, schema } from "@sb/db";
 import { eq } from "drizzle-orm";
 import { getShopper, storageFor } from "@/lib/store";
+import { isOn } from "@/lib/switches";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
   if (!shopper) return new Response("Sign in required", { status: 401 });
   const origin = req.headers.get("origin");
   if (origin && origin !== shopper.origin) return new Response("Cross-site request rejected", { status: 403 });
+  if (!(await isOn("downloads"))) return back(shopper.origin, "paused");
   const form = await req.formData();
   const entitlementId = String(form.get("entitlementId") ?? "");
   const assetId = String(form.get("assetId") ?? "");

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { designFor } from "@/designs";
 import { formatMoney, getCommerce, getShopper, requireStore } from "@/lib/store";
 import { BuyForm } from "./buy-form";
+import { pausedMessage, switches } from "@/lib/switches";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,6 +28,7 @@ const FORMATS = "SVG, animated SVG, PNG, GIF, MP4, WebM, Lottie, WAV, React, Web
 
 export default async function ProductPage({ params }: Props) {
   const store = await requireStore();
+  const sw = await switches();
   const { slug } = await params;
   const detail = await getPublishedProduct(getDb(), store.brand.id, slug);
   if (!detail || detail.assets.length === 0) notFound();
@@ -58,7 +60,7 @@ export default async function ProductPage({ params }: Props) {
         { label: "Sound", value: cues ? `${cues} synced cue${cues === 1 ? "" : "s"}${detail.assets.some((a) => a.definition.sounds.some((c) => cuePan(c, a.definition) !== 0)) ? ", stereo" : ""}` : "none" },
         { label: "Formats", value: FORMATS },
       ]}
-      buy={<BuyForm slug={slug} options={options} signedIn={!!shopper} checkoutAvailable={!!getCommerce().active} />}
+      buy={<BuyForm slug={slug} options={options} signedIn={!!shopper} checkoutAvailable={!!getCommerce().active} paused={{ paid: sw.checkout ? undefined : pausedMessage("checkout"), free: sw["free-claims"] ? undefined : pausedMessage("free-claims") }} />}
     />
   );
 }

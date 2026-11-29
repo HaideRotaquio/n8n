@@ -762,3 +762,15 @@ export const soundAsset = pgTable(
   (t) => [index("sound_asset_brand_idx").on(t.brandId, t.createdAt), check("sound_license_present", sql`length(${t.licenseRef}) >= 3`)],
 );
 export type SoundAsset = typeof soundAsset.$inferSelect;
+
+/**
+ * Kill switches (see @sb/core FEATURE_SWITCHES). A missing row means "on"; only switches someone has touched have a row.
+ */
+export const featureSwitch = pgTable("feature_switch", {
+  key: text("key").primaryKey(),
+  enabled: boolean("enabled").notNull(),
+  reason: text("reason"),
+  updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type FeatureSwitchRow = typeof featureSwitch.$inferSelect;

@@ -1,4 +1,4 @@
-import { claimNextJob, completeJob, failJob, requeueStaleJobs, type Database, type ProductionJob } from "@sb/db";
+import { claimNextJob, completeJob, failJob, isSwitchOn, JOB_KINDS, requeueStaleJobs, type Database, type ProductionJob } from "@sb/db";
 import { runJob, type JobDeps } from "./jobs";
 
 export interface WorkerLogger {
@@ -13,6 +13,8 @@ export const consoleLogger: WorkerLogger = {
 
 /** Claims and runs one job. Returns the job, or null when the queue is empty. */
 export async function processNext(deps: JobDeps, log: WorkerLogger = consoleLogger, kinds?: ProductionJob["kind"][]): Promise<ProductionJob | null> {
+  // Kill switch: while "ai-jobs" is off, AI and catalog-writer jobs stay queued; rig and export jobs keep running.
+  if (!kinds && !(await isSwitchOn(deps.db, "ai-jobs"))) kinds = JOB_KINDS.filter((k) => k !== "ai" && k !== "catalog");
   const job = await claimNextJob(deps.db, kinds);
   if (!job) return null;
   const started = Date.now();

@@ -22,18 +22,19 @@ export interface HoverCue {
 
 interface SoundApi {
   enabled: boolean;
+  available: boolean;
   toggle(): void;
   play(cues: HoverCue[]): void;
   stop(): void;
 }
 
-const SoundContext = createContext<SoundApi>({ enabled: false, toggle() {}, play() {}, stop() {} });
+const SoundContext = createContext<SoundApi>({ enabled: false, available: true, toggle() {}, play() {}, stop() {} });
 export const useSound = () => useContext(SoundContext);
 
 const STORAGE_KEY = "sb-sound";
 const RATE = 48_000;
 
-export function SoundProvider({ children }: { children: ReactNode }) {
+export function SoundProvider({ children, available = true }: { children: ReactNode; /** false while the "hover-sound" kill switch is off: no switch, no sound. */ available?: boolean }) {
   const [enabled, setEnabled] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const buffers = useRef(new Map<string, AudioBuffer>());
@@ -54,7 +55,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     } catch {
       /* storage unavailable: stay off */
     }
-    if (!saved) return;
+    if (!saved || !available) return;
     setEnabled(true);
     const unlock = () => ensureContext();
     window.addEventListener("pointerdown", unlock, { once: true });
@@ -63,7 +64,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-  }, [ensureContext]);
+  }, [ensureContext, available]);
 
   const stop = useCallback(() => {
     for (const s of active.current) {
@@ -139,13 +140,14 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     else stop();
   }, [enabled, ensureContext, stop]);
 
-  const api = useMemo(() => ({ enabled, toggle, play, stop }), [enabled, toggle, play, stop]);
+  const api = useMemo(() => ({ enabled: enabled && available, available, toggle, play: available ? play : () => {}, stop }), [enabled, available, toggle, play, stop]);
   return <SoundContext.Provider value={api}>{children}</SoundContext.Provider>;
 }
 
 /** Header switch. `look` only changes styling. */
 export function SoundToggle({ look }: { look: "playful" | "studio" }) {
-  const { enabled, toggle } = useSound();
+  const { enabled, available, toggle } = useSound();
+  if (!available) return null;
   const cls =
     look === "studio"
       ? `rounded-[var(--radius)] border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] ${enabled ? "border-[var(--color-primary)] text-[var(--color-primary)]" : "border-[var(--color-border)]"}`

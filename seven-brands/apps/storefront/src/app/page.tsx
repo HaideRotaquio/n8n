@@ -1,3 +1,4 @@
+import { switches } from "@/lib/switches";
 import { designFor } from "@/designs";
 import { catalogItems, sortForShop } from "@/lib/catalog";
 import { requireStore } from "@/lib/store";
@@ -26,7 +27,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       category={category}
       freePack={all.find((i) => i.isFree) ?? null}
       showcase={showcase(all)}
-      scrollDemo={scrollDemo(all)}
+      scrollDemo={(await switches())["scroll-playback"] ? scrollDemo(all) : []}
     />
   );
 }

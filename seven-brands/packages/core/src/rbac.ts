@@ -34,6 +34,8 @@ export const PERMISSIONS = [
   "team.read",
   "team.write",
   "settings.write",
+  /** Kill switches: owners only (admins can see them). */
+  "switches.write",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -56,7 +58,7 @@ const ALL = PERMISSIONS;
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   owner: ALL,
   // Admin: everything except money-moving and team-ownership operations.
-  admin: ALL.filter((p) => p !== "order.refund" && p !== "finance.write"),
+  admin: ALL.filter((p) => p !== "order.refund" && p !== "finance.write" && p !== "switches.write"),
   brand_manager: [
     "overview.read",
     "brand.read",

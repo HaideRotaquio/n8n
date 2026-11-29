@@ -4,6 +4,7 @@ import { LICENSE_TYPE_LABELS, type LicenseType, AppError } from "@sb/core";
 import { attachProviderCheckout, claimFreeProduct, createCheckoutSession, getDb, getPublishedProduct, markCheckoutFailed } from "@sb/db";
 import { redirect } from "next/navigation";
 import { getCommerce, requireShopper } from "@/lib/store";
+import { isOn, pausedMessage } from "@/lib/switches";
 
 export interface BuyState {
   error: string | null;
@@ -21,6 +22,7 @@ export async function startCheckout(_prev: BuyState, form: FormData): Promise<Bu
   const detail = await getPublishedProduct(db, shopper.brand.id, slug);
   const price = detail?.prices.find((p) => p.licenseType === licenseType && p.currency === currency);
   if (price?.amountCents === 0) {
+    if (!(await isOn("free-claims"))) return { error: pausedMessage("free-claims") };
     try {
       await claimFreeProduct(db, { brandId: shopper.brand.id, customerId: shopper.customer.id, productSlug: slug, licenseType });
     } catch (err) {
@@ -30,6 +32,7 @@ export async function startCheckout(_prev: BuyState, form: FormData): Promise<Bu
     redirect("/account?claimed=1");
   }
 
+  if (!(await isOn("checkout"))) return { error: pausedMessage("checkout") };
   const provider = getCommerce().active;
   if (!provider) return { error: "Checkout is not available right now." };
   let url: string;

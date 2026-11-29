@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SoundProvider } from "@/components/sound";
 import { designFor } from "@/designs";
 import { getCommerce, getShopper, getStore } from "@/lib/store";
+import { switches } from "@/lib/switches";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" style={{ colorScheme: dark ? "dark" : "light" }}>
       <body className="flex min-h-screen flex-col antialiased" style={vars as CSSProperties} data-layout={c.layout}>
-        <SoundProvider>
+        <SoundProvider available={(await switches())["hover-sound"]}>
           <Shell brandName={c.name} tagline={c.tagline} signedIn={!!shopper} testMode={!!active?.testMode}>
             {children}
           </Shell>
