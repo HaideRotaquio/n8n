@@ -2,6 +2,12 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.8.2] — 2026-11-30 — English sign names
+
+### Changed
+- The public-place signs now have English names everywhere customers see them: No Smoking, No Littering, No Spitting, No Urinating in Public, No Firecrackers (and Designated Smoking Area). The pack is now the **Public Signs Pack**; internal slugs are unchanged.
+- Launch kit: the product folder is `public-signs`, with an updated title, description and tags.
+
 ## [0.8.1] — 2026-11-30 — SonicGlyphs Tonal
 
 ### Added

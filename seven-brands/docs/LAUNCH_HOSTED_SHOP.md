@@ -12,7 +12,7 @@ Later, when our store is live, customers can move over.
 | `moodicons-faces` | Moodicons Faces: 15 talking emoji, flat + 3D (30 icons) | $7 personal / $21 commercial | Easiest to understand, best for the demo video |
 | `chibi-street-crew` | Chibi Street Crew: 6 characters × 16 reactions × 2 styles | $12 / $36 | Stickers for apps, streams, chats |
 | `chibi-kasanagi` | Kasanagi: 12 heroes and villains × 16 × 2 | $15 / $45 | Your own universe; Filipino angle |
-| `bawal-signs-davao` | Bawal Signs: Davao Pack (6 signs) | $5 / $15 (about ₱290) | Local: barangays, schools, offices, page admins |
+| `public-signs` | Public Signs Pack (6 signs: No Smoking, No Littering…) | $5 / $15 (about ₱290) | Local: barangays, schools, offices, page admins |
 | `sonicglyphs-studio` | SonicGlyphs Studio: 14 UI icons × 3 colour styles | $12 / $36 | For app and web developers |
 
 Each folder has: the **ZIP** to upload, **cover-1280x720.png** (product image), **thumbnail-600.png** (square
@@ -40,7 +40,7 @@ bundles. Most do.
   group's rules on self-promotion.
 
 **Day 3: local angle**
-- Post the Bawal Signs pack to Davao community pages, barangay and school groups, and small business pages. Offer it
+- Post the Public Signs pack to Davao community pages, barangay and school groups, and small business pages. Offer it
   as "for your TV screen, page posts or announcements".
 
 **Day 4: developers**
@@ -83,7 +83,7 @@ bundles. Most do.
 >
 > Gawa sa Pilipinas 🇵🇭
 
-### Bawal Signs (Davao community pages)
+### Public Signs Pack (Davao community pages, Taglish)
 
 > Animated na "Bawal" signs para sa barangay, school at office screens 🚭🚯
 >

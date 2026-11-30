@@ -89,8 +89,8 @@ function moodicons(): ProductPlan[] {
     ...chibi,
     {
       slug: "bawal-signs-davao-pack",
-      title: "Bawal Signs — Davao Pack",
-      description: `All ${BAWAL_SIGNS.length} animated public-place signs: bawal mag-sigarilyo, maglabay ug basura, magluwa, mangihi, paputok — plus the green Designated Smoking Area sign. For posts, barangay and school announcements, offices and screens.`,
+      title: "Public Signs Pack",
+      description: `All ${BAWAL_SIGNS.length} animated public-place signs: No Smoking, No Littering, No Spitting, No Urinating in Public and No Firecrackers, plus the green Designated Smoking Area sign. Wordless, so they work in any language. For posts, barangay and school announcements, offices and screens.`,
       kind: "pack",
       assetSlugs: BAWAL_SIGNS.map((b) => buildBawal({ sign: b }).slug),
       prices: { personal: 900, commercial: 2900, team: 5900, agency: 11900 },

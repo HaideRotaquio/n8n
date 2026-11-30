@@ -55,7 +55,7 @@ function spec(s: BawalSign): SignSpec {
   switch (s) {
     case "smoking":
       return {
-        name: "Bawal Mag-sigarilyo",
+        name: "No Smoking",
         label: "No smoking sign: a lit cigarette crossed out",
         tags: ["bawal", "no smoking", "sigarilyo", "davao", "sign"],
         pictogram: cigarette(),
@@ -67,7 +67,7 @@ function spec(s: BawalSign): SignSpec {
       };
     case "littering":
       return {
-        name: "Bawal Maglabay ug Basura Bisan Asa",
+        name: "No Littering",
         label: "No littering sign: trash falling to the ground, crossed out",
         tags: ["bawal", "no littering", "basura", "davao", "sign", "clean"],
         pictogram: [
@@ -94,7 +94,7 @@ function spec(s: BawalSign): SignSpec {
       };
     case "spitting":
       return {
-        name: "Bawal Magluwa Bisan Asa",
+        name: "No Spitting",
         label: "No spitting sign: a face spitting, crossed out",
         tags: ["bawal", "no spitting", "luwa", "davao", "sign", "hygiene"],
         pictogram: [
@@ -117,7 +117,7 @@ function spec(s: BawalSign): SignSpec {
       };
     case "urinating":
       return {
-        name: "Bawal Mangihi Bisan Asa",
+        name: "No Urinating in Public",
         label: "No urinating in public sign: a person facing a wall, crossed out",
         tags: ["bawal", "no urinating", "ihi", "davao", "sign", "public"],
         pictogram: [
@@ -138,7 +138,7 @@ function spec(s: BawalSign): SignSpec {
       };
     case "firecrackers":
       return {
-        name: "Bawal ang Paputok",
+        name: "No Firecrackers",
         label: "No firecrackers sign: a lit firecracker crossed out",
         tags: ["bawal", "no firecrackers", "paputok", "davao", "sign", "new year"],
         pictogram: [
