@@ -11,7 +11,7 @@ import path from "node:path";
 import { renderFrameSvg, type AssetDefinition } from "@sb/asset";
 import { LICENSE_RESTRICTIONS, licenseSummary } from "@sb/commerce";
 import { buildPackage, exportMp4, type ExportFormat } from "@sb/export";
-import { buildBawal, buildChibi, buildFace, buildGlyph, buildSymbol, BAWAL_SIGNS, CHIBI_CREW_TITLES, CHIBI_NAMES, CHIBI_REACTIONS, chibiCrewMembers, FACE_EXPRESSIONS, GLYPHS, type ChibiCrew } from "@sb/rigs";
+import { buildBawal, buildChibi, buildFace, buildGlyph, buildSymbol, BAWAL_SIGNS, CHIBI_CREW_TITLES, CHIBI_NAMES, CHIBI_REACTIONS, chibiCrewMembers, FACE_EXPRESSIONS, GLYPH_PALETTES, GLYPHS, type ChibiCrew, type GlyphPalette } from "@sb/rigs";
 import { Resvg } from "@resvg/resvg-js";
 import { strToU8, unzipSync, zipSync } from "fflate";
 
@@ -98,7 +98,7 @@ const PRODUCTS: KitProduct[] = [
     title: "SonicGlyphs Studio — 14 icons you can hear (3 colour styles)",
     price: 12,
     pitch: "Play, bell, drum, notification, equalizer… UI icons whose motion and sound are designed together, with stereo placement.",
-    icons: GLYPHS.flatMap((g) => (["studio", "mono", "sunset"] as const).map((p) => buildGlyph({ glyph: g, palette: p as never }))),
+    icons: GLYPHS.flatMap((g) => (Object.keys(GLYPH_PALETTES) as GlyphPalette[]).map((p) => buildGlyph({ glyph: g, palette: p }))),
     showcase: GLYPHS.slice(0, 8).map((g) => buildGlyph({ glyph: g })),
     background: "#0B0B14",
     tags: ["ui icons", "sound design", "animated icons", "lottie", "react"],
