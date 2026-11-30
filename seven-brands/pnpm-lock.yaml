@@ -447,6 +447,9 @@ importers:
 
   services/worker:
     dependencies:
+      '@resvg/resvg-js':
+        specifier: ^2.6.2
+        version: 2.6.2
       '@sb/agents':
         specifier: workspace:*
         version: link:../../packages/agents
@@ -459,6 +462,9 @@ importers:
       '@sb/brands':
         specifier: workspace:*
         version: link:../../brands
+      '@sb/commerce':
+        specifier: workspace:*
+        version: link:../../packages/commerce
       '@sb/core':
         specifier: workspace:*
         version: link:../../packages/core
