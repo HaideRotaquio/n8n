@@ -29,6 +29,8 @@ interface KitProduct {
   showcase: AssetDefinition[];
   background: string;
   tags: string[];
+  /** A second look of the same product (e.g. SonicGlyphs Tonal on light tiles): extra cover, thumbnail and demo. */
+  alt?: { name: string; showcase: AssetDefinition[]; background: string; tile?: string };
 }
 
 const both = (f: (style: "flat" | "3d") => AssetDefinition) => [f("flat"), f("3d")];
@@ -95,13 +97,14 @@ const PRODUCTS: KitProduct[] = [
   {
     slug: "sonicglyphs-studio",
     brand: "SonicGlyphs",
-    title: "SonicGlyphs Studio — 14 icons you can hear (3 colour styles)",
+    title: "SonicGlyphs Studio — 14 icons you can hear (4 colour styles, incl. Tonal)",
     price: 12,
-    pitch: "Play, bell, drum, notification, equalizer… UI icons whose motion and sound are designed together, with stereo placement.",
+    pitch: "Play, bell, drum, notification, equalizer… UI icons whose motion and sound are designed together, with stereo placement. Three dark studio styles plus Tonal: every icon in its own colour for light interfaces.",
     icons: GLYPHS.flatMap((g) => (Object.keys(GLYPH_PALETTES) as GlyphPalette[]).map((p) => buildGlyph({ glyph: g, palette: p }))),
     showcase: GLYPHS.slice(0, 8).map((g) => buildGlyph({ glyph: g })),
     background: "#0B0B14",
-    tags: ["ui icons", "sound design", "animated icons", "lottie", "react"],
+    tags: ["ui icons", "sound design", "animated icons", "lottie", "react", "tonal", "duotone"],
+    alt: { name: "tonal", showcase: GLYPHS.slice(0, 8).map((g) => buildGlyph({ glyph: g, palette: "tonal" })), background: "#FFFFFF", tile: "#F3F2EF" },
   },
 ];
 
@@ -159,7 +162,7 @@ Made in the Philippines 🇵🇭
 `;
 }
 
-async function cover(p: KitProduct, w: number, h: number, maxCols: number, maxRows: number): Promise<Uint8Array> {
+async function cover(p: Pick<KitProduct, "showcase" | "background"> & { tile?: string }, w: number, h: number, maxCols: number, maxRows: number): Promise<Uint8Array> {
   const icons = p.showcase.slice(0, maxCols * maxRows);
   // Fit the grid to the icons shown, centred: fewer icons get bigger cells instead of an empty half.
   let cols = Math.min(maxCols, icons.length);
@@ -176,14 +179,18 @@ async function cover(p: KitProduct, w: number, h: number, maxCols: number, maxRo
       const x = (w - cell * inRow) / 2 + (i % cols) * cell + cell * 0.08;
       const y = oy + row * cell + cell * 0.08;
       const s = (cell * 0.84) / 64;
-      return `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+      const tile = p.tile ? `<rect x="${x}" y="${y}" width="${cell * 0.84}" height="${cell * 0.84}" rx="${cell * 0.2}" fill="${p.tile}"/>` : "";
+      // Icons sit a little smaller inside a tile.
+      const pad = p.tile ? cell * 0.84 * 0.18 : 0;
+      const si = p.tile ? s * 0.64 : s;
+      return `${tile}<g transform="translate(${x + pad} ${y + pad}) scale(${si})">${inner}</g>`;
     })
     .join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${p.background}"/>${tiles}</svg>`;
   return new Resvg(svg).render().asPng();
 }
 
-async function reel(p: KitProduct, dir: string): Promise<void> {
+async function reel(p: Pick<KitProduct, "showcase" | "background">, dir: string, name = "demo"): Promise<void> {
   const parts: string[] = [];
   for (const [i, ad] of p.showcase.slice(0, 8).entries()) {
     const loops = Math.max(1, Math.round(1800 / ad.timeline.duration));
@@ -194,7 +201,7 @@ async function reel(p: KitProduct, dir: string): Promise<void> {
   }
   const list = path.join(dir, "parts.txt");
   writeFileSync(list, parts.map((f) => `file '${f}'`).join("\n"));
-  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path.join(dir, "demo.mp4")]);
+  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path.join(dir, `${name}.mp4`)]);
   for (const f of [...parts, list]) rmSync(f);
 }
 
@@ -215,6 +222,11 @@ async function buildProduct(p: KitProduct, outDir: string) {
   writeFileSync(path.join(dir, "thumbnail-600.png"), await cover(p, 600, 600, 2, 2));
   writeFileSync(path.join(dir, "listing.md"), listing(p));
   await reel(p, dir);
+  if (p.alt) {
+    writeFileSync(path.join(dir, `cover-${p.alt.name}-1280x720.png`), await cover(p.alt, 1280, 720, 4, 2));
+    writeFileSync(path.join(dir, `thumbnail-${p.alt.name}-600.png`), await cover(p.alt, 600, 600, 2, 2));
+    await reel(p.alt, dir, `demo-${p.alt.name}`);
+  }
   console.log(`${p.slug}: ${p.icons.length} icons, zip ${(zip.length / 1e6).toFixed(1)} MB`);
 }
 

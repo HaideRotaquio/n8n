@@ -13,7 +13,30 @@ export const GLYPH_PALETTES = {
   studio: { line: "#7CF0C5", accent: "#8A5CFF", fill: "#161626" },
   sunset: { line: "#FFB86B", accent: "#FF5C8A", fill: "#1E1420" },
   ice: { line: "#9AD8FF", accent: "#6C8CFF", fill: "#101826" },
+  /** Tonal: every glyph in its own hue (see TONAL); these are the speaker's colours, used as the palette's swatch. */
+  tonal: { line: "#5B3CC4", accent: "#8A5CFF", fill: "#E9E2FF" },
 } as const;
+
+/**
+ * Tonal style for light interfaces: each glyph gets its own hue in three tones of that colour — a deep line,
+ * a bright accent and a soft tint fill — so a grid of icons is colourful but calm.
+ */
+export const TONAL: Record<Glyph, { line: string; accent: string; fill: string }> = {
+  speaker: { line: "#5B3CC4", accent: "#8A5CFF", fill: "#E9E2FF" },
+  "music-note": { line: "#C2185B", accent: "#FF5C8A", fill: "#FFE0EA" },
+  headphones: { line: "#00796B", accent: "#1FC7A8", fill: "#D9F7F0" },
+  microphone: { line: "#C2510A", accent: "#FF9F43", fill: "#FFE9D6" },
+  bell: { line: "#A86A00", accent: "#F6C344", fill: "#FFF4D1" },
+  vinyl: { line: "#283593", accent: "#5C6BC0", fill: "#E3E7FF" },
+  equalizer: { line: "#2E7D32", accent: "#3DCB5A", fill: "#E0F7E2" },
+  notification: { line: "#1565C0", accent: "#42A5F5", fill: "#DDEEFF" },
+  play: { line: "#C62828", accent: "#FF6B6B", fill: "#FFE1E1" },
+  waveform: { line: "#00838F", accent: "#26C6DA", fill: "#DCF7FA" },
+  radio: { line: "#6D4C41", accent: "#D8A06A", fill: "#F6EADF" },
+  drum: { line: "#8E24AA", accent: "#D45CF0", fill: "#F6E1FC" },
+  cassette: { line: "#37474F", accent: "#78909C", fill: "#E6ECEF" },
+  mute: { line: "#AD1457", accent: "#F06292", fill: "#FDE2EC" },
+};
 export type GlyphPalette = keyof typeof GLYPH_PALETTES;
 
 const line = { token: "line" } as const;
@@ -332,7 +355,7 @@ export function buildGlyph({ glyph, palette = "studio" }: GlyphRigParams): Asset
     slug: palette === "studio" ? glyph : `${glyph}-${palette}`,
     name: palette === "studio" ? s.name : `${s.name} (${palette})`,
     viewBox: [0, 0, 64, 64],
-    tokens: { ...GLYPH_PALETTES[palette] },
+    tokens: palette === "tonal" ? { ...TONAL[glyph] } : { ...GLYPH_PALETTES[palette] },
     layers: s.layers,
     timeline: { duration: s.duration, loop: true, tracks: s.tracks, markers: s.markers },
     sounds: s.sounds,

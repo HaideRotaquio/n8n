@@ -2,6 +2,12 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.8.1] — 2026-11-30 — SonicGlyphs Tonal
+
+### Added
+- **Tonal** colour style for SonicGlyphs: every glyph in its own hue, in three tones (deep line, bright accent, soft tint fill) for light interfaces. All 14 pass QA and the Lottie pixel comparison; it joins the SonicGlyphs packs automatically as a fourth colour style.
+- Launch kit: SonicGlyphs Studio now ships 56 icons (4 styles) and adds a light Tonal cover, thumbnail and demo video on soft tiles.
+
 ## [0.8.0] — 2026-11-29 — Kill switches
 
 ### Added
