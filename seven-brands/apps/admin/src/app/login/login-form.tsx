@@ -21,7 +21,7 @@ export function LoginForm() {
     });
     setPending(false);
     if (error) {
-      setError(error.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+      setError(error.code === "ACCOUNT_LOCKED" ? (error.message ?? "This account is locked for 15 minutes.") : error.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
       return;
     }
     router.replace("/");

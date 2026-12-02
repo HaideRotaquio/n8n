@@ -1,6 +1,6 @@
 import "server-only";
 import { createAuth, getStaffContext, type Auth, type StaffContext } from "@sb/auth";
-import { AppError, can, canAny, type Permission } from "@sb/core";
+import { AppError, can, canAny, redactError, type Permission } from "@sb/core";
 import { getDb } from "@sb/db";
 import { createStorageFromEnv, type StorageDriver } from "@sb/storage";
 import { headers } from "next/headers";
@@ -83,7 +83,7 @@ export function apiError(err: unknown): NextResponse {
       { status: 400 },
     );
   }
-  console.error(err);
+  console.error("api.internal_error", redactError(err));
   return NextResponse.json({ error: { code: "internal", message: "Internal error" } }, { status: 500 });
 }
 

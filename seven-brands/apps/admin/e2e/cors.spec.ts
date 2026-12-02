@@ -29,3 +29,13 @@ test("CORS: other websites can't read staff data, sign staff in, or change anyth
     await staff.dispose();
   }
 });
+
+test("security headers: HTTPS-only, no framing, no plugins, no sniffing", async ({ request }) => {
+  const h = (await request.get("/login")).headers();
+  expect(h["strict-transport-security"]).toContain("max-age=31536000");
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["content-security-policy"]).toContain("object-src 'none'");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["x-powered-by"]).toBeUndefined();
+});

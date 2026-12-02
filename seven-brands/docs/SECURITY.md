@@ -59,17 +59,32 @@
 | Demo data | `demo:catalog` (auto-approves) refuses to run unless the database name ends in `_dev` or `test`, and when `DEPLOY_ENV=production` | code |
 | Secrets in deploy files | `.env.*` git-ignored except the examples; images contain no secrets | config |
 
+## Implemented (security audit, December 2026)
+
+| Control | What it does | Tested by |
+|---|---|---|
+| Brand check on retiring sounds | A brand manager could retire another brand's sound by sending its id; the action now checks the sound's brand | code review |
+| Account lockout | 10 wrong passwords for one email (per app and per store) lock that email for 15 minutes (`login_lockout` table, 429 `ACCOUNT_LOCKED` with `retry-after`); unknown emails lock the same way so it doesn't reveal which emails exist; a correct sign-in clears the count | db lockout.test, storefront e2e |
+| Public API rate limit | Per IP and per minute: 120 for search, details and previews; 30 for license checks and icon installs; 429 with `retry-after` (in-process counter; use the proxy or a shared store if we run several app servers) | storefront e2e |
+| Security headers | HSTS (1 year), CSP `base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https:`, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, no `X-Powered-By` | admin e2e |
+| Log redaction | Unexpected errors are logged with `redactError` (emails, bearer tokens, API keys and connection passwords masked, stack trimmed), never as raw objects | core.test |
+| Dependencies | `pnpm audit --prod`: no known vulnerabilities (overrides lift `cross-spawn` and the esbuild under `@esbuild-kit`). Remaining: 2 moderate `minimatch` advisories inside `expo`, a dev-only tool used to typecheck the React Native package; not shipped | `pnpm audit` |
+| Checked and fine | Every admin page, action and API checks staff and permission on the server; secrets are not in tracked files or git history; passwords are scrypt-hashed; session cookies are httpOnly and SameSite=Lax; all SQL goes through Drizzle (parameterized); uploads have type and size limits; payment webhooks verify signatures; CORS only on cookie-free public data | earlier rows, e2e |
+
+**Owner to-dos:** require email verification once a transactional email provider (e.g. Resend or Postmark) is set
+up; keep HTTPS on the real domain (Caddy does this automatically) so HSTS applies; add `pnpm audit --prod` to CI;
+row-level security isn't used because we don't use Supabase: brand scoping is enforced in code and tested.
+
 ## Planned
 
 - **SVG upload UI:** file type sniffing and size limits in front of the importer.
 - **Customer account deletion** (right to erasure): needs a decision on keeping order/license records the law requires vs. anonymizing the person; export already exists.
-- **Rate limit on the public license-verification endpoint** (not needed for secrecy, but cheap insurance against scraping load).
-- **Before launch:** 2FA for staff (Better Auth plugin), Sentry, dependency audit in CI, backup restore drill, CSP header, external review of license terms.
+- **Before launch:** 2FA for staff (Better Auth plugin), Sentry, dependency audit in CI, backup restore drill, a full script CSP with nonces, external review of license terms.
 
 ## Known issues
 
 - The n8n fork's old `admin` / `adminpass` credentials were removed from the files but remain in git history. They protected nothing deployed (the Render config was broken), but must never be reused.
-- No CSP yet (Next.js inline scripts need a nonce setup); planned before launch.
+- The CSP is minimal (no script restrictions yet: Next.js inline scripts need a nonce setup); planned before launch.
 
 ## Reporting
 

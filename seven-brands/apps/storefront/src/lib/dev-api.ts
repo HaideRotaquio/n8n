@@ -40,3 +40,24 @@ export function iconCard(icon: IconSummary, origin: string) {
 }
 
 export const PUBLIC_JSON = { "cache-control": "public, max-age=60", "access-control-allow-origin": "*" };
+
+/**
+ * Per-IP rate limit for the public API (search, details, previews, license checks, installs): API_LIMIT requests per
+ * minute per address and route group, kept in this server process. Enough for any real use; stops scripted scraping
+ * and code guessing. Returns a 429 response when over the limit, otherwise null.
+ */
+export const API_LIMIT = 120;
+const hits = new Map<string, { start: number; n: number }>();
+export function rateLimited(req: Request, group: string, limit = API_LIMIT, now = Date.now()): Response | null {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const key = `${group}:${ip}`;
+  const h = hits.get(key);
+  if (!h || now - h.start >= 60_000) {
+    hits.set(key, { start: now, n: 1 });
+    if (hits.size > 50_000) for (const [k, v] of hits) if (now - v.start >= 60_000) hits.delete(k);
+    return null;
+  }
+  h.n++;
+  if (h.n <= limit) return null;
+  return Response.json({ error: "rate_limited", message: "Too many requests. Please wait a minute." }, { status: 429, headers: { "retry-after": String(Math.ceil((h.start + 60_000 - now) / 1000)), "cache-control": "no-store" } });
+}

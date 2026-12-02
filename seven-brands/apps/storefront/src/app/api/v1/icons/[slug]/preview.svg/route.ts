@@ -1,11 +1,13 @@
 import { renderFrameSvg } from "@sb/asset";
 import { getDb, getPublishedIcon } from "@sb/db";
-import { apiError, apiStore } from "@/lib/dev-api";
+import { apiError, apiStore, rateLimited } from "@/lib/dev-api";
 
 export const dynamic = "force-dynamic";
 
 /** A still preview (the reduced-motion frame), the same picture the store shows on product cards. */
-export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const limited = rateLimited(req, "icons");
+  if (limited) return limited;
   const store = await apiStore();
   if (store instanceof Response) return store;
   const { slug } = await params;

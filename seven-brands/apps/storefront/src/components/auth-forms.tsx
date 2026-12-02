@@ -17,7 +17,7 @@ export function SignInForm({ next }: { next: string }) {
     setError(null);
     const { error } = await authClient.signIn.email({ email: String(f.get("email") ?? ""), password: String(f.get("password") ?? "") });
     setPending(false);
-    if (error) return setError(error.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+    if (error) return setError(error.code === "ACCOUNT_LOCKED" ? (error.message ?? "This account is locked for 15 minutes.") : error.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
     router.replace(next);
     router.refresh();
   }

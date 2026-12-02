@@ -1,6 +1,6 @@
 "use server";
 
-import { LICENSE_TYPE_LABELS, type LicenseType, AppError } from "@sb/core";
+import { LICENSE_TYPE_LABELS, type LicenseType, AppError, redactError } from "@sb/core";
 import { attachProviderCheckout, claimFreeProduct, createCheckoutSession, getDb, getPublishedProduct, markCheckoutFailed } from "@sb/db";
 import { redirect } from "next/navigation";
 import { getCommerce, requireShopper } from "@/lib/store";
@@ -66,7 +66,7 @@ export async function startCheckout(_prev: BuyState, form: FormData): Promise<Bu
   } catch (err) {
     if (sessionId) await markCheckoutFailed(db, sessionId);
     if (err instanceof AppError) return { error: err.message };
-    console.error("checkout.failed", err);
+    console.error("checkout.failed", redactError(err));
     return { error: "We couldn't open the checkout. Please try again in a minute." };
   }
   redirect(url);

@@ -2,6 +2,17 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.8.3] — 2026-12-02 — Security audit
+
+### Security
+- Fixed: a brand manager could retire another brand's stored sound; the action now checks the sound's brand.
+- Account lockout: 10 wrong passwords lock an email for 15 minutes in the admin and each store; both sign-in forms explain it.
+- Rate limits on the public developer API (search, details, previews, license checks, icon installs), returning 429.
+- HSTS and a minimal Content-Security-Policy on both apps.
+- Unexpected errors are logged with emails, tokens, keys and passwords masked (`redactError`).
+- Dependency overrides clear all production audit findings (`cross-spawn`, `esbuild`).
+- Results and owner to-dos in `docs/SECURITY.md`.
+
 ## [0.8.2] — 2026-11-30 — English sign names
 
 ### Changed

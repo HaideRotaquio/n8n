@@ -1,7 +1,7 @@
 import { iconSourceFiles, SOURCE_FORMATS, type SourceFormat } from "@sb/export/source";
 import { loadStoredSound } from "@sb/audio";
 import { authorizeApiDownload, getDb, getSounds, storedSoundIds } from "@sb/db";
-import { apiError, apiStore, bearerLicense, ipHashFor } from "@/lib/dev-api";
+import { apiError, apiStore, bearerLicense, ipHashFor, rateLimited } from "@/lib/dev-api";
 import { storageFor } from "@/lib/store";
 import { isOn, pausedMessage } from "@/lib/switches";
 
@@ -14,6 +14,8 @@ const STATUS = { invalid_license: 401, license_revoked: 403, not_found: 404, not
  * Returns the icon's source files for one format, once the license code is checked (same limits and log as downloads).
  */
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const limited = rateLimited(req, "files", 30);
+  if (limited) return limited;
   const store = await apiStore();
   if (store instanceof Response) return store;
   const { slug } = await params;

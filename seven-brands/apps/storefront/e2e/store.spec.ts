@@ -385,3 +385,35 @@ test("kill switches: paused features show friendly messages, then come back", as
   await expect(page.getByRole("button", { name: /Sound (on|off)/ })).toBeVisible();
   await expect(page.locator("#scroll-h")).toBeVisible();
 });
+
+test("security: an email is locked for 15 minutes after 10 wrong passwords, and the public API is rate limited", async ({ page }) => {
+  await page.goto("/sign-in");
+  const email = `locked+${Date.now()}@example.test`;
+  const results = await page.evaluate(async (email) => {
+    const out: { status: number; code?: string; retry?: string | null }[] = [];
+    for (let i = 0; i < 11; i++) {
+      const r = await fetch("/api/auth/sign-in/email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: `wrong-password-${i}` }) });
+      const body = await r.json().catch(() => ({}));
+      out.push({ status: r.status, code: body.code, retry: r.headers.get("retry-after") });
+    }
+    return out;
+  }, email);
+  expect(results.slice(0, 10).map((r) => r.status)).toEqual(Array(10).fill(401));
+  expect(results[10]).toMatchObject({ status: 429, code: "ACCOUNT_LOCKED" });
+  expect(Number(results[10]?.retry)).toBeGreaterThan(0);
+
+  // The sign-in form explains the lock instead of "wrong password".
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("any-password-at-all");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(/locked/i)).toBeVisible();
+
+  // License checks: 30 a minute per visitor, then 429 with a retry time.
+  const statuses = await page.evaluate(async () => {
+    const out: number[] = [];
+    for (let i = 0; i < 31; i++) out.push((await fetch("/api/v1/licenses/verify?code=NOPE", { headers: { "x-forwarded-for": "203.0.113.77" } })).status);
+    return out;
+  });
+  expect(statuses.slice(0, 30)).not.toContain(429);
+  expect(statuses[30]).toBe(429);
+});

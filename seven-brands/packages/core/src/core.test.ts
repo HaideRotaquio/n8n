@@ -167,3 +167,13 @@ describe("style demand verdict", async () => {
     expect(styleVerdict(150, 50, 30)).toMatchObject({ kind: "flat-first", share: 25 });
   });
 });
+
+import { redactError as _redactError } from "./errors";
+describe("redactError", () => {
+  it("masks emails, tokens, keys and connection passwords", () => {
+    const r = _redactError(new Error("user ana@example.com failed: Bearer abc.def.ghi key sk-ant-api03-ABCDEFGHIJKLMNOP postgres://app:hunter2@db:5432/x"));
+    expect(r.message).not.toMatch(/ana@|abc\.def|ABCDEFGHIJKLMNOP|hunter2/);
+    expect(r.message).toContain("[email]");
+    expect(r.name).toBe("Error");
+  });
+});

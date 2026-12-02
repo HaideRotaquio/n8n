@@ -12,6 +12,10 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   // Our pages are never framed; Paddle's checkout frames its own domain inside ours, which this allows.
   { key: "X-Frame-Options", value: "DENY" },
+  // HTTPS only for a year once a browser has seen us over HTTPS (browsers ignore it on plain-HTTP localhost).
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  // Minimal content policy: no plugins, no <base> hijacking, never framed by other sites.
+  { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https:" },
 ];
 
 const config: NextConfig = {

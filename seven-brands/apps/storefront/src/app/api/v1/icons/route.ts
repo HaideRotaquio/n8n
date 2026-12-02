@@ -1,10 +1,12 @@
 import { getDb, searchPublishedIcons } from "@sb/db";
-import { apiStore, iconCard, PUBLIC_JSON } from "@/lib/dev-api";
+import { apiStore, iconCard, PUBLIC_JSON, rateLimited } from "@/lib/dev-api";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/v1/icons?q=happy+cat&limit=20 — search this store's published icons (no license needed). */
 export async function GET(req: Request) {
+  const limited = rateLimited(req, "icons");
+  if (limited) return limited;
   const store = await apiStore();
   if (store instanceof Response) return store;
   const url = new URL(req.url);

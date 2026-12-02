@@ -18,3 +18,4 @@ export type { SoundAsset, FeatureSwitchRow } from "./schema";
 export { SOUND_SOURCES } from "./schema";
 export * from "./repositories/developer";
 export * from "./repositories/switches";
+export * from "./repositories/lockout";

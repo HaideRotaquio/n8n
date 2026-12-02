@@ -774,3 +774,11 @@ export const featureSwitch = pgTable("feature_switch", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 export type FeatureSwitchRow = typeof featureSwitch.$inferSelect;
+
+/** Failed sign-ins per account (key = app + email). Locks the account for a while after too many in a row. */
+export const loginLockout = pgTable("login_lockout", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

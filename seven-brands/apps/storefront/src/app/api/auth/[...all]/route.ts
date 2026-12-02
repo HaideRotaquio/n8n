@@ -1,4 +1,4 @@
-import { toNextJsHandler } from "@sb/auth/next";
+import { toNextJsHandler, withSignInLockout } from "@sb/auth/next";
 import { getStore, authFor } from "@/lib/store";
 import { isOn, pausedMessage } from "@/lib/switches";
 
@@ -9,7 +9,8 @@ async function handler(req: Request, method: "GET" | "POST") {
   if (method === "POST" && new URL(req.url).pathname.includes("/sign-up") && !(await isOn("signups"))) {
     return Response.json({ code: "SIGNUPS_PAUSED", message: pausedMessage("signups") }, { status: 403 });
   }
-  return toNextJsHandler(authFor(store.origin))[method](req);
+  const run = (r: Request) => toNextJsHandler(authFor(store.origin))[method](r);
+  return method === "POST" ? withSignInLockout(`store:${store.brand.slug}`, req, run) : run(req);
 }
 export const GET = (req: Request) => handler(req, "GET");
 export const POST = (req: Request) => handler(req, "POST");

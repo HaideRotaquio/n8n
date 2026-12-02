@@ -1,3 +1,4 @@
+import { rateLimited } from "@/lib/dev-api";
 import { isLicenseCode, normalizeLicenseCode } from "@sb/core";
 import { getDb, verifyLicense } from "@sb/db";
 
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
  * Codes carry 80 random bits, so guessing valid codes is not practical.
  */
 export async function GET(req: Request) {
+  const limited = rateLimited(req, "verify", 30);
+  if (limited) return limited;
   const code = normalizeLicenseCode(new URL(req.url).searchParams.get("code") ?? "");
   if (!isLicenseCode(code)) return Response.json({ valid: false, status: "invalid_format" }, { status: 400 });
   const result = await verifyLicense(getDb(), code);

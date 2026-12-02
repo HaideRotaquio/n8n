@@ -2,7 +2,7 @@
 
 import { prepareStoredSound } from "@sb/audio";
 import { AppError, can, canAny, newId } from "@sb/core";
-import { createSound, getDb, retireSound, SOUND_SOURCES, type SoundAsset } from "@sb/db";
+import { createSound, getDb, getSounds, retireSound, SOUND_SOURCES, type SoundAsset } from "@sb/db";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/action-form";
 import { getStaff, getStorage, requestAuditContext } from "@/lib/server";
@@ -58,6 +58,10 @@ export async function uploadSoundAction(_prev: ActionState, form: FormData): Pro
 export async function retireSoundAction(id: string, _prev: ActionState): Promise<ActionState> {
   const staff = await getStaff();
   if (!staff || !canAny(staff.grants, "asset.write")) return { ok: false, message: "You can't retire sounds." };
+  // Brand sounds: only staff of that brand. Shared sounds (no brand): only company-wide staff.
+  const [sound] = await getSounds(getDb(), [id]);
+  if (!sound) return { ok: false, message: "That sound no longer exists." };
+  if (!can(staff.grants, "asset.write", sound.brandId ?? undefined)) return { ok: false, message: "You can't retire another brand's sound." };
   await retireSound(getDb(), await requestAuditContext(staff.user.id), id);
   revalidatePath("/sounds");
   return { ok: true, message: "Retired. Assets already using it keep working." };
