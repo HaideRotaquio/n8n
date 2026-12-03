@@ -1,4 +1,5 @@
 import { applyBiquad, biquad, DEFAULT_SAMPLE_RATE, fadeEdges, prng, samples } from "./dsp";
+import { FOLEY_PRESETS } from "./foley";
 import { VOICE_PRESETS } from "./voice";
 
 /**
@@ -220,6 +221,7 @@ export const PRESETS: Record<string, SynthPreset> = {
     },
   },
   ...VOICE_PRESETS,
+  ...FOLEY_PRESETS,
 };
 
 export const PRESET_IDS = Object.keys(PRESETS);

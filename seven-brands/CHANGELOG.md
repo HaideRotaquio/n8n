@@ -2,6 +2,16 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.9.0] — 2026-12-03 — Our own sound library
+
+### Added
+- **Foley library**: 26 real-world sounds made by physical modelling (knocks, glass, metal, mug, pen, switch,
+  keyboard, snap, clock, camera, water drop, bubbles, cork, bubble wrap, page turn, crumple, zipper, swish, coin,
+  ball, thud, kiss, tongue click), usable as `synth:foley-*`; each seed is a different take.
+- `sound-library` CLI: builds the free SonicGlyphs Sound Library download (78 WAV files, license, listing).
+- Tests: phone-audible, short, smooth endings and per-take variation for every foley sound.
+- `docs/SOUND_LIBRARY.md`.
+
 ## [0.8.3] — 2026-12-02 — Security audit
 
 ### Security

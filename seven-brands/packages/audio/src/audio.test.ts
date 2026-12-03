@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyBiquad,
+  biquad,
+  FOLEY_CATEGORIES,
+  FOLEY_SOUNDS,
   dbfs,
   decodeWav,
   encodeWav,
@@ -152,5 +156,29 @@ describe("stereo panning", async () => {
     const n = normalizeChannels([cl, cr], 48_000);
     expect(n.loudness).toBeCloseTo(-16, 0);
     expect(n.peakDbfs).toBeLessThanOrEqual(-1 + 1e-6);
+  });
+});
+
+describe("foley library (physically modelled real-world sounds)", () => {
+  const sr = 48_000;
+  const energyAbove = (x: Float32Array, hz: number) => {
+    const hp = applyBiquad(x, biquad("highpass", hz, 0.7, sr));
+    let a = 0, b = 0;
+    for (let i = 0; i < x.length; i++) { a += hp[i]! ** 2; b += x[i]! ** 2; }
+    return a / b;
+  };
+  it("has sounds in every category, each registered as a synth preset", () => {
+    expect(FOLEY_SOUNDS.length).toBeGreaterThanOrEqual(24);
+    for (const c of FOLEY_CATEGORIES) expect(FOLEY_SOUNDS.some((s) => s.category === c), c).toBe(true);
+    for (const s of FOLEY_SOUNDS) expect(parseSynthRef(`synth:${s.id}`)).toBe(s.id);
+  });
+  it.each(FOLEY_SOUNDS.map((s) => s.id))("%s is short, phone-audible, ends smoothly and varies per take", (id) => {
+    const x = renderPreset(id, { seed: 1 }, sr);
+    expect(x.length / sr).toBeLessThanOrEqual(2);
+    expect(energyAbove(x, 200)).toBeGreaterThan(0.3); // phone and laptop speakers can't play much below 200 Hz
+    const tail = x.subarray(x.length - Math.round(0.002 * sr));
+    expect(Math.max(...Array.from(tail, Math.abs))).toBeLessThan(0.01);
+    const y = renderPreset(id, { seed: 2 }, sr);
+    expect(y).not.toEqual(x);
   });
 });
