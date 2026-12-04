@@ -1,6 +1,6 @@
 import { runQa } from "@sb/asset";
 import { describe, expect, it } from "vitest";
-import { RIGS, starterSet } from "./index";
+import { buildGlyph, GLYPH_SPACE, GLYPHS, RIGS, starterSet } from "./index";
 
 const all = Object.values(RIGS).flatMap((rig) => rig.variants.flatMap((v) => rig.palettes.map((p) => ({ rig: rig.id, v, p, ad: rig.build(v, p) }))));
 
@@ -67,5 +67,21 @@ describe("voices", async () => {
   it("faces and characters use voice sounds that exist", () => {
     const missing = all.flatMap(({ ad }) => ad.sounds.map((c) => c.sound.replace(/^synth:/, "")).filter((id) => !(id in PRESETS)));
     expect([...new Set(missing)]).toEqual([]);
+  });
+});
+
+describe("spatial SonicGlyphs", () => {
+  it.each([...GLYPHS])("%s has 3D sound and passes QA", (glyph) => {
+    const ad = buildGlyph({ glyph, palette: "tonal", spatial: true });
+    expect(ad.slug).toBe(`${glyph}-tonal-spatial`);
+    expect(ad.sounds.length).toBeGreaterThan(0);
+    for (const c of ad.sounds) {
+      expect(c.space).toEqual(GLYPH_SPACE[glyph]);
+      expect(c.pan).toBeUndefined();
+      expect(c.panFrom).toBeUndefined();
+    }
+    const r = runQa(ad);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
   });
 });

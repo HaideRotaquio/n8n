@@ -2,6 +2,19 @@
 
 All notable changes to the Seven Brands platform. Dates are UTC.
 
+## [0.10.0] — 2026-12-04 — Spatial (3D) sound
+
+### Added
+- Sound cues can be placed in 3D with `space: { az, el, dist }` (direction, height, distance), for headphones.
+- Web player: the browser's HRTF 3D audio, with inverse-distance loudness and air absorption.
+- Exports: our own head model (`spatialize`, `mixPlaced` in `@sb/audio`) renders the stereo track, so WAV, video,
+  Flutter and React Native icons carry the 3D sound too.
+- SonicGlyphs `spatial` option: each glyph's sound comes from where its motion goes (`GLYPH_SPACE`).
+- `peaking` filter type in the DSP toolkit. Docs: `docs/SPATIAL_SOUND.md`.
+
+### Changed
+- The standalone web player bundle budget is 48 KB (it now includes the foley sounds and the 3D model).
+
 ## [0.9.0] — 2026-12-03 — Our own sound library
 
 ### Added

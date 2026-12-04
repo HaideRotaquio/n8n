@@ -30,7 +30,7 @@ export interface BiquadCoeffs {
   a2: number;
 }
 
-export function biquad(type: "lowpass" | "highpass" | "bandpass" | "highshelf", f0: number, q: number, sampleRate: number, gainDb = 0): BiquadCoeffs {
+export function biquad(type: "lowpass" | "highpass" | "bandpass" | "highshelf" | "peaking", f0: number, q: number, sampleRate: number, gainDb = 0): BiquadCoeffs {
   const w0 = (2 * Math.PI * Math.min(f0, sampleRate * 0.49)) / sampleRate;
   const cos = Math.cos(w0);
   const sin = Math.sin(w0);
@@ -49,6 +49,12 @@ export function biquad(type: "lowpass" | "highpass" | "bandpass" | "highshelf", 
       b0 = alpha; b1 = 0; b2 = -alpha;
       a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha;
       break;
+    case "peaking": {
+      const A = 10 ** (gainDb / 40);
+      b0 = 1 + alpha * A; b1 = -2 * cos; b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A; a1 = -2 * cos; a2 = 1 - alpha / A;
+      break;
+    }
     case "highshelf": {
       const A = 10 ** (gainDb / 40);
       const s = 2 * Math.sqrt(A) * alpha;

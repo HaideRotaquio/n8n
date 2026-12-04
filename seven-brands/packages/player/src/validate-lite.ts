@@ -87,6 +87,13 @@ export function isAssetDefinition(v: unknown): v is AssetDefinition {
     if (c.gain !== undefined && !isNum(c.gain)) return false;
     if (c.pan !== undefined && !(isNum(c.pan) && (c.pan as number) >= -1 && (c.pan as number) <= 1)) return false;
     if (c.panFrom !== undefined && typeof c.panFrom !== "string") return false;
+    if (c.space !== undefined) {
+      const sp = c.space as Record<string, unknown>;
+      if (typeof sp !== "object" || sp === null || c.pan !== undefined || c.panFrom !== undefined) return false;
+      if (!(isNum(sp.az) && (sp.az as number) >= -180 && (sp.az as number) <= 180)) return false;
+      if (sp.el !== undefined && !(isNum(sp.el) && (sp.el as number) >= -90 && (sp.el as number) <= 90)) return false;
+      if (sp.dist !== undefined && !(isNum(sp.dist) && (sp.dist as number) >= 0.25 && (sp.dist as number) <= 20)) return false;
+    }
   }
   if (!isObj(v.a11y) || typeof v.a11y.label !== "string" || !isNum(v.a11y.reducedMotionFrame)) return false;
   return true;

@@ -132,7 +132,7 @@ describe("web component & react", () => {
   it("builds a small standalone player bundle", async () => {
     const js = await buildPlayerBundle();
     expect(js).toContain("daos-asset");
-    expect(js.length).toBeLessThan(40_000);
+    expect(js.length).toBeLessThan(48_000); // includes the 26 foley sounds and the 3D sound head model
   }, 30_000);
   it("generates a typed React component named after the asset", () => {
     const r = exportReact(ad);
@@ -170,4 +170,18 @@ describe("package", () => {
     expect(strFromU8(files["LICENSE.txt"]!)).toContain("NOT LICENSED");
     expect(strFromU8(files["README.txt"]!)).toMatch(/gif\s+animation:yes\s+interactive:no\s+sound:no/);
   }, 120_000);
+});
+
+describe("spatial sound in exports", () => {
+  it("a cue placed in space exports a stereo track that leans to that side", async () => {
+    const { renderSoundTrack } = await import("./source");
+    const { buildGlyph } = await import("@sb/rigs");
+    const base = buildGlyph({ glyph: "bell", palette: "studio" } as never);
+    const ad = { ...base, sounds: base.sounds.map((c) => { const { pan: _p, panFrom: _f, ...rest } = c; return { ...rest, space: { az: 70, el: 20, dist: 1.5 } }; }) };
+    const t = renderSoundTrack(ad)!;
+    expect(t.channels).toHaveLength(2);
+    const e = (x: Float32Array) => x.reduce((a, v) => a + v * v, 0);
+    expect(e(t.channels[1]!)).toBeGreaterThan(e(t.channels[0]!) * 1.5);
+    expect(t.cues[0]!.space).toEqual({ az: 70, el: 20, dist: 1.5 });
+  });
 });

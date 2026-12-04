@@ -345,26 +345,48 @@ function spec(g: Glyph): GlyphSpec {
 export interface GlyphRigParams {
   glyph: Glyph;
   palette?: GlyphPalette;
+  /** 3D sound for headphones: each glyph's sound comes from where its motion goes (see `GLYPH_SPACE`). */
+  spatial?: boolean;
 }
 
-export function buildGlyph({ glyph, palette = "studio" }: GlyphRigParams): AssetDefinition {
+/** Where each glyph's sound sits around the listener in the spatial version. */
+export const GLYPH_SPACE: Record<Glyph, NonNullable<SoundCue["space"]>> = {
+  speaker: { az: 55, el: 0 }, // the waves leave to the right
+  "music-note": { az: -30, el: 35 }, // the note floats up
+  headphones: { az: 0, el: 10 },
+  microphone: { az: 0, el: -10 },
+  bell: { az: 0, el: 55 }, // rings overhead
+  vinyl: { az: -40, el: -10 },
+  equalizer: { az: 0, el: 0, dist: 1.5 },
+  notification: { az: 45, el: 40 }, // the badge, top right
+  play: { az: 0, el: 0 },
+  waveform: { az: 0, el: 0, dist: 2 },
+  radio: { az: -50, el: -5, dist: 2 },
+  drum: { az: 15, el: -30 }, // low, in front
+  cassette: { az: 30, el: -15 },
+  mute: { az: 0, el: 0, dist: 3 }, // muted: far away
+};
+
+export function buildGlyph({ glyph, palette = "studio", spatial = false }: GlyphRigParams): AssetDefinition {
   const s = spec(glyph);
+  const suffix = [palette === "studio" ? "" : palette, spatial ? "spatial" : ""].filter(Boolean);
+  const sounds = spatial ? s.sounds.map(({ pan: _pan, panFrom: _panFrom, ...c }) => ({ ...c, space: GLYPH_SPACE[glyph] })) : s.sounds;
   return finalize({
     schema: "daos.asset/1",
     brand: "sonicglyphs",
-    slug: palette === "studio" ? glyph : `${glyph}-${palette}`,
-    name: palette === "studio" ? s.name : `${s.name} (${palette})`,
+    slug: [glyph, ...suffix].join("-"),
+    name: suffix.length ? `${s.name} (${suffix.join(", ")})` : s.name,
     viewBox: [0, 0, 64, 64],
     tokens: palette === "tonal" ? { ...TONAL[glyph] } : { ...GLYPH_PALETTES[palette] },
     layers: s.layers,
     timeline: { duration: s.duration, loop: true, tracks: s.tracks, markers: s.markers },
-    sounds: s.sounds,
+    sounds,
     interactions: [
       { on: "load", action: "play" },
       { on: "click", action: "restart" },
     ],
     a11y: { label: s.label, reducedMotionFrame: s.reducedMotionFrame },
-    tags: [...s.tags, palette],
+    tags: [...s.tags, palette, ...(spatial ? ["spatial", "3d-sound"] : [])],
     category: s.category,
     provenance: { method: "rig", rig: "sonicglyphs-line@1" },
   });

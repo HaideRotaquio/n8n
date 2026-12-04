@@ -1,5 +1,5 @@
 import { cuePan, cueTime, renderAnimatedSvgString, renderFrameSvg, type AssetDefinition } from "@sb/asset";
-import { DEFAULT_SAMPLE_RATE, encodeWav, mix, mixStereo, normalize, normalizeChannels, parseSynthRef, renderPreset, type NormalizeResult } from "@sb/audio";
+import { DEFAULT_SAMPLE_RATE, encodeWav, mix, mixPlaced, normalize, normalizeChannels, parseSynthRef, renderPreset, type NormalizeResult, type Space } from "@sb/audio";
 import { exportLottie } from "./lottie";
 
 /**
@@ -92,7 +92,7 @@ export interface SoundTrack {
   samples: Float32Array;
   sampleRate: number;
   normalization: NormalizeResult;
-  cues: { id: string; sound: string; atMs: number; gain: number; pan: number }[];
+  cues: { id: string; sound: string; atMs: number; gain: number; pan: number; space?: Space }[];
 }
 
 /** Stored sounds (`snd_…`) are passed in already decoded; synth sounds are rendered here. */
@@ -115,13 +115,13 @@ export function renderSoundTrack(
       const buffer = preset ? renderPreset(preset, c.params ?? {}, sampleRate) : stored[c.sound];
       if (!buffer) throw new Error(`Sound ${c.sound} is not available for export`);
       const atMs = l * ad.timeline.duration + at;
-      mixCues.push({ buffer, at: atMs / 1000, gain: c.gain, pan });
-      if (l === 0) cues.push({ id: c.id, sound: c.sound, atMs, gain: c.gain, pan });
+      mixCues.push({ buffer, at: atMs / 1000, gain: c.gain, pan, space: c.space });
+      if (l === 0) cues.push({ id: c.id, sound: c.sound, atMs, gain: c.gain, pan, ...(c.space ? { space: c.space } : {}) });
     }
   }
   const seconds = (ad.timeline.duration * loops) / 1000;
-  if (cueList.some((c) => c.pan !== 0)) {
-    const channels = mixStereo(mixCues, seconds, sampleRate);
+  if (cueList.some((c) => c.pan !== 0 || c.c.space)) {
+    const channels = mixPlaced(mixCues, seconds, sampleRate);
     const normalization = normalizeChannels(channels, sampleRate);
     const samples = channels[0].map((v, i) => (v + channels[1][i]!) / 2);
     return { channels, samples, sampleRate, normalization, cues };

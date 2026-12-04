@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  spatialize,
+  mixPlaced,
   applyBiquad,
   biquad,
   FOLEY_CATEGORIES,
@@ -180,5 +182,43 @@ describe("foley library (physically modelled real-world sounds)", () => {
     expect(Math.max(...Array.from(tail, Math.abs))).toBeLessThan(0.01);
     const y = renderPreset(id, { seed: 2 }, sr);
     expect(y).not.toEqual(x);
+  });
+});
+
+describe("spatial (3D) sound", () => {
+  const sr = 48_000;
+  const click = renderPreset("foley-tap-mug", { seed: 1 }, sr);
+  const energy = (x: Float32Array) => x.reduce((a, v) => a + v * v, 0);
+  const onset = (x: Float32Array) => x.findIndex((v) => Math.abs(v) > 1e-4);
+  const highs = (x: Float32Array) => energy(applyBiquad(x, biquad("highpass", 4000, 0.7, sr)));
+
+  it("a sound in front is the same in both ears", () => {
+    const [l, r] = spatialize(click, sr, { az: 0 });
+    expect(energy(l)).toBeCloseTo(energy(r), 6);
+    expect(onset(l)).toBe(onset(r));
+  });
+  it("a sound on the right reaches the right ear first and louder (and the opposite on the left)", () => {
+    const [l, r] = spatialize(click, sr, { az: 90 });
+    expect(energy(r)).toBeGreaterThan(energy(l) * 2);
+    const itd = (onset(l) - onset(r)) / sr;
+    expect(itd).toBeGreaterThan(0.0004);
+    expect(itd).toBeLessThan(0.0008);
+    const [l2, r2] = spatialize(click, sr, { az: -90 });
+    expect(energy(l2)).toBeGreaterThan(energy(r2) * 2);
+  });
+  it("behind sounds duller than in front, farther sounds quieter and duller, height changes the tone", () => {
+    const sum = (s: { az: number; el?: number; dist?: number }) => { const [l, r] = spatialize(click, sr, s); return l.map((v, i) => v + r[i]!); };
+    const front = sum({ az: 30 });
+    const back = sum({ az: 150 });
+    expect(highs(back) / energy(back)).toBeLessThan(highs(front) / energy(front));
+    const far = sum({ az: 30, dist: 8 });
+    expect(energy(far)).toBeLessThan(energy(front) / 20);
+    expect(highs(far) / energy(far)).toBeLessThan(highs(front) / energy(front));
+    expect(sum({ az: 0, el: 60 })).not.toEqual(sum({ az: 0, el: -40 }));
+  });
+  it("mixes placed and panned cues into stereo", () => {
+    const [l, r] = mixPlaced([{ buffer: click, at: 0, gain: 1, space: { az: 90 } }, { buffer: click, at: 0.7, gain: 1, pan: -1 }], 1.4, sr);
+    expect(energy(r.subarray(0, 0.7 * sr))).toBeGreaterThan(energy(l.subarray(0, 0.7 * sr)));
+    expect(energy(l.subarray(0.7 * sr))).toBeGreaterThan(energy(r.subarray(0.7 * sr)) * 100);
   });
 });

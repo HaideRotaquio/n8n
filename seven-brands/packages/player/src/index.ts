@@ -16,7 +16,7 @@ import {
   type TrackIndex,
   type VNode,
 } from "@sb/asset/runtime";
-import { DEFAULT_SAMPLE_RATE, parseSynthRef, renderPreset } from "@sb/audio";
+import { airCutoff, DEFAULT_SAMPLE_RATE, parseSynthRef, renderPreset, spaceVector } from "@sb/audio";
 
 /**
  * Browser playback engine (used by the admin's Universal Viewer, storefront previews and the
@@ -316,6 +316,33 @@ export class AssetPlayer {
     src.buffer = buf;
     const g = ctx.createGain();
     g.gain.value = cue.gain;
+    // 3D placement: the browser's measured HRTF, same coordinates and distance law as our exports' head model.
+    const space = cue.space;
+    if (space && typeof ctx.createPanner === "function") {
+      const [x, y, z] = spaceVector(space);
+      const d = Math.max(0.1, space.dist ?? 1);
+      const p = ctx.createPanner();
+      p.panningModel = "HRTF";
+      p.distanceModel = "inverse";
+      p.refDistance = 1;
+      p.rolloffFactor = 1;
+      // Web Audio: listener faces −z, so "front" is negative z.
+      if (p.positionX) {
+        p.positionX.value = x * d;
+        p.positionY.value = y * d;
+        p.positionZ.value = -z * d;
+      } else p.setPosition(x * d, y * d, -z * d);
+      let tail: AudioNode = src.connect(g).connect(p);
+      if (d > 1 && typeof ctx.createBiquadFilter === "function") {
+        const air = ctx.createBiquadFilter();
+        air.type = "lowpass";
+        air.frequency.value = airCutoff(d);
+        tail = tail.connect(air);
+      }
+      tail.connect(ctx.destination);
+      src.start(Math.max(ctx.currentTime, whenCtx));
+      return;
+    }
     // Stereo placement (StereoPannerNode uses the same equal-power law as our exports).
     const pan = cuePan(cue, this.ad);
     if (pan !== 0 && typeof ctx.createStereoPanner === "function") {

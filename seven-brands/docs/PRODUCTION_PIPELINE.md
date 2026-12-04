@@ -12,7 +12,7 @@ Every product is a versioned JSON document (`asset_version.definition`, immutabl
 | `tokens` | Named `#RRGGBB` colors; layers reference them (`{ token: "primary" }`). Customers can change them. |
 | `gradients` | Optional linear/radial gradients (2–8 stops; stop colours may be tokens; per-stop opacity) in the same coordinates as the shapes that use them. Fills reference them with `{ gradient: "id" }`; strokes stay solid. Rendered as SVG `<defs>` (ids prefixed per render/player), and as Lottie `gf` fills with opacity ramps — checked pixel-for-pixel against lottie-web. Used by the clay 3D style (`packages/rigs/src/soft3d.ts`). Definitions saved before gradients existed simply have none. |
 | `timeline` | Duration, loop (forever / N / once), tracks (translate, rotate, scale, scaleX/Y, opacity) with keyframes and easing (linear, ease presets, cubic-bezier, physical springs), and named markers. |
-| `sounds` | Cues at a time or marker, optionally placed in stereo (`pan` −1…1 or `panFrom: <layer>`): `synth:<preset>` (procedural, owned) or `snd_…` (stored sound from the library, with a license record). |
+| `sounds` | Cues at a time or marker, optionally placed in stereo (`pan` −1…1 or `panFrom: <layer>`) or in 3D for headphones (`space: { az, el, dist }`, see `docs/SPATIAL_SOUND.md`): `synth:<preset>` (procedural, owned) or `snd_…` (stored sound from the library, with a license record). |
 | `interactions` | load / hover / click / focus / inView → play, restart, toggle, playSound. |
 | `a11y` | Label and the still frame shown under reduced motion. |
 | `provenance` | `rig`, `ai-assisted`, `manual` or `fixture`. |

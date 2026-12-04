@@ -216,12 +216,21 @@ export const SoundCue = z
     pan: num.min(-1).max(1).optional(),
     /** Place the sound where this layer is on screen when the cue fires (instead of a fixed `pan`). */
     panFrom: id.optional(),
+    /**
+     * 3D position for headphones (instead of `pan`/`panFrom`): `az` degrees (0 front, 90 right, −90 left, ±180
+     * behind), `el` degrees (90 above, −90 below), `dist` metres (1 = reference loudness).
+     */
+    space: z
+      .object({ az: num.min(-180).max(180), el: num.min(-90).max(90).optional(), dist: num.min(0.25).max(20).optional() })
+      .strict()
+      .optional(),
     /** Synth preset parameters (pitch etc.) — ignored for stored sounds. */
     params: z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,23}$/), num).optional(),
   })
   .strict()
   .refine((c) => (c.at === undefined) !== (c.marker === undefined), "A cue needs exactly one of `at` or `marker`")
-  .refine((c) => c.pan === undefined || c.panFrom === undefined, "A cue has either a fixed `pan` or `panFrom`, not both");
+  .refine((c) => c.pan === undefined || c.panFrom === undefined, "A cue has either a fixed `pan` or `panFrom`, not both")
+  .refine((c) => c.space === undefined || (c.pan === undefined && c.panFrom === undefined), "A cue placed in `space` can't also have `pan` or `panFrom`");
 export type SoundCue = z.infer<typeof SoundCue>;
 
 export const Interaction = z
